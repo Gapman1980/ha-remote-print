@@ -376,13 +376,21 @@ double_tap_action:
                 const apri = id => ha.dispatchEvent(new CustomEvent('ll-custom', {bubbles: true, composed: true,
                   detail: {action: 'fire-dom-event', browser_mod: {service: 'browser_mod.popup', data: {popup_card_id: id}}}}));
                 try {
-                  const s = await ha.hass.callWS({type: 'supervisor/api', endpoint: '/ingress/session', method: 'post'});
+                  // Home Assistant 2026.12 or newer: this command also works for users who are not administrators
+                  let s = null;
+                  for (const slug of ['5275feff_remote_print', '788a0a95_remote_print', 'b17dc587_remote_print', 'local_remote_print']) {
+                    try { s = await ha.hass.callWS({type: 'supervisor/ingress/session', slug: slug}); break; } catch (e) {}
+                  }
+                  // older versions of Home Assistant
+                  if (!s) s = await ha.hass.callWS({type: 'supervisor/api', endpoint: '/ingress/session', method: 'post'});
                   document.cookie = 'ingress_session=' + s.session + ';path=/api/hassio_ingress/;SameSite=Strict' + (location.protocol === 'https:' ? ';Secure' : '');
                   if (window.__stpSess) clearInterval(window.__stpSess);
                   let giri = 0;
                   window.__stpSess = setInterval(() => {
                     if (++giri > 15) { clearInterval(window.__stpSess); return; }
-                    ha.hass.callWS({type: 'supervisor/api', endpoint: '/ingress/validate_session', method: 'post', data: {session: s.session}}).catch(() => {});
+                    ha.hass.callWS({type: 'supervisor/ingress/validate_session', session: s.session})
+                      .catch(() => ha.hass.callWS({type: 'supervisor/api', endpoint: '/ingress/validate_session', method: 'post', data: {session: s.session}}))
+                      .catch(() => {});
                   }, 240000);
                 } catch (e) {}
                 if (window.__stpMsg) window.removeEventListener('message', window.__stpMsg);

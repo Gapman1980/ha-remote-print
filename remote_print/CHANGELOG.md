@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.3
+- **Dashboard card fixed for non-admin users on Home Assistant 2026.12:** tapping *UPLOAD FILE AND PRINT* they got
+  **Unauthorized**, because Home Assistant now keeps the old command for administrators only. The card uses the new one
+  (and still works on older versions). Users must be listed in `allowed_users`, as before.
+- **If you already have the card, updating the add-on is not enough**, because the card lives in your dashboard: delete the
+  printer mini card and its two popups, then add them again with *Dashboard card* → **ADD THE CARD**, or copy the new
+  `examples/printer_card_popup.yaml`. Administrators are not affected.
+
 ## 1.9.2
 - **Ink names in Italian** (thanks @Eugenio-1204): when the page is in Italian, the cartridge names that the printer sends in
   English are translated: *Black ink* → **Nero**, *Cyan ink* → **Azzurro**, *Light Cyan ink* → **Azzurro chiaro**,
